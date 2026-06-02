@@ -1,6 +1,56 @@
-@UserManagementApi_HostAddress = http://localhost:5062
+@baseUrl = http://localhost:5062/api
 
-GET {{UserManagementApi_HostAddress}}/weatherforecast/
-Accept: application/json
+### Get all users
+GET {{baseUrl}}/users
 
-###
+### Create a new user
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "firstName": "John",
+  "lastName": "Doe",
+  "email": "john.doe@example.com",
+  "phoneNumber": "+1-555-0101",
+  "department": "Engineering"
+}
+
+### Create another user
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "firstName": "Jane",
+  "lastName": "Smith",
+  "email": "jane.smith@example.com",
+  "phoneNumber": "+1-555-0102",
+  "department": "Marketing"
+}
+
+### Get user by ID (1)
+GET {{baseUrl}}/users/1
+
+### Get user by ID (2)
+GET {{baseUrl}}/users/2
+
+### Update user (1)
+PUT {{baseUrl}}/users/1
+Content-Type: application/json
+
+{
+  "firstName": "John",
+  "lastName": "Doe",
+  "email": "john.doe.updated@example.com",
+  "phoneNumber": "+1-555-0201",
+  "department": "Engineering",
+  "isActive": true
+}
+
+### Delete user (2)
+DELETE {{baseUrl}}/users/2
+
+### Try to get deleted user (2)
+GET {{baseUrl}}/users/2
+
+### Try to get non-existent user (999)
+GET {{baseUrl}}/users/999
