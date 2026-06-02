@@ -19,11 +19,10 @@ namespace UserManagementApi.Middleware
 
         public async Task InvokeAsync(HttpContext context)
         {
-            // 1. Log the incoming request
-            context.Request.EnableBuffering(); // Allows reading the body stream multiple times
-            
+            // Log the incoming request safely
+            context.Request.EnableBuffering();
             var requestBody = await ReadStreamAsync(context.Request.Body);
-            context.Request.Body.Position = 0; // Reset position so model binders can still read it
+            context.Request.Body.Position = 0;
 
             _logger.LogInformation("HTTP Request Received | Method: {Method} | Path: {Path}{Query} | Body: {Body}",
                 context.Request.Method,
@@ -31,26 +30,34 @@ namespace UserManagementApi.Middleware
                 context.Request.QueryString,
                 string.IsNullOrWhiteSpace(requestBody) ? "[Empty]" : requestBody);
 
-            // 2. Intercept the outgoing response stream
+            // Intercept the response stream WITHOUT a restrictive nested 'using' wrapper
             var originalResponseBodyStream = context.Response.Body;
             using var responseBodyMemoryStream = new MemoryStream();
             context.Response.Body = responseBodyMemoryStream;
 
-            // Continue executing down the middleware pipeline (Controllers, Exception Handlers, etc.)
-            await _next(context);
+            try
+            {
+                // Continue down the execution pipeline (will hit ExceptionHandlingMiddleware if it crashes)
+                await _next(context);
+            }
+            finally
+            {
+                // Log the outgoing response (even if an error payload was written to it)
+                responseBodyMemoryStream.Position = 0;
+                var responseBody = await new StreamReader(responseBodyMemoryStream, Encoding.UTF8, false, 1024, leaveOpen: true).ReadToEndAsync();
+                
+                _logger.LogInformation("HTTP Response Sent | Status: {StatusCode} | Path: {Path} | Body: {Body}",
+                    context.Response.StatusCode,
+                    context.Request.Path,
+                    string.IsNullOrWhiteSpace(responseBody) ? "[Empty]" : responseBody);
 
-            // 3. Log the outgoing response
-            context.Response.Body.Position = 0;
-            var responseBody = await new StreamReader(context.Response.Body).ReadToEndAsync();
-            context.Response.Body.Position = 0; // Reset position so the framework can stream it out
-
-            _logger.LogInformation("HTTP Response Sent | Status: {StatusCode} | Path: {Path} | Body: {Body}",
-                context.Response.StatusCode,
-                context.Request.Path,
-                string.IsNullOrWhiteSpace(responseBody) ? "[Empty]" : responseBody);
-
-            // 4. Copy the intercepted stream data back into the true server response stream
-            await responseBodyMemoryStream.CopyToAsync(originalResponseBodyStream);
+                // Safely push the data back up to the true client stream
+                responseBodyMemoryStream.Position = 0;
+                await responseBodyMemoryStream.CopyToAsync(originalResponseBodyStream);
+                
+                // Restore the original stream reference so ASP.NET Core can clean up naturally
+                context.Response.Body = originalResponseBodyStream;
+            }
         }
 
         private static async Task<string> ReadStreamAsync(Stream stream)

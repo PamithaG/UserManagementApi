@@ -7,16 +7,6 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container
 builder.Services.AddScoped<IUserService, UserService>();
 
-builder.Services.AddProblemDetails(options =>
-{
-    options.CustomizeProblemDetails = context =>
-    {
-        context.ProblemDetails.Extensions["traceId"] = context.HttpContext.TraceIdentifier;
-    };
-});
-builder.Services.AddExceptionHandler<BadRequestBodyExceptionHandler>();
-
-
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -38,9 +28,11 @@ builder.Services.AddLogging();
 
 var app = builder.Build();
 
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseMiddleware<HttpLoggingMiddleware>();
+
 app.UseAuthorization();
-app.UseExceptionHandler();
+// app.UseExceptionHandler();
 
 // Configure the HTTP request pipeline
 if (app.Environment.IsDevelopment())
@@ -93,6 +85,14 @@ usersGroup.MapDelete("/{id}", DeleteUser)
     .WithDescription("Delete a user")
     .Produces(StatusCodes.Status204NoContent)
     .Produces(StatusCodes.Status404NotFound);
+
+
+app.MapGet("/api/Exception", () =>
+{
+    throw new Exception("Test Exception");
+})
+.WithName("TestException")
+.WithDescription("Test Exception");
 
 app.Run();
 

@@ -54,3 +54,6 @@ GET {{baseUrl}}/users/2
 
 ### Try to get non-existent user (999)
 GET {{baseUrl}}/users/999
+
+### Test Exception 
+GET {{baseUrl}}/exception
