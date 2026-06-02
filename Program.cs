@@ -1,3 +1,4 @@
+using UserManagementApi.Middleware;
 using UserManagementApi.Models;
 using UserManagementApi.Services;
 
@@ -5,6 +6,17 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container
 builder.Services.AddScoped<IUserService, UserService>();
+
+builder.Services.AddProblemDetails(options =>
+{
+    options.CustomizeProblemDetails = context =>
+    {
+        context.ProblemDetails.Extensions["traceId"] = context.HttpContext.TraceIdentifier;
+    };
+});
+builder.Services.AddExceptionHandler<BadRequestBodyExceptionHandler>();
+
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -25,6 +37,9 @@ builder.Services.AddLogging();
 
 var app = builder.Build();
 
+app.UseAuthorization();
+app.UseExceptionHandler();
+
 // Configure the HTTP request pipeline
 if (app.Environment.IsDevelopment())
 {
@@ -37,7 +52,6 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseAuthorization();
 
 // Map minimal API endpoints
 var usersGroup = app.MapGroup("/api/users")
