@@ -32,11 +32,13 @@ builder.Services.AddSwaggerGen(options =>
         }
     });
 });
+
 builder.Services.AddAuthorization();
 builder.Services.AddLogging();
 
 var app = builder.Build();
 
+app.UseMiddleware<HttpLoggingMiddleware>();
 app.UseAuthorization();
 app.UseExceptionHandler();
 
@@ -127,7 +129,7 @@ async Task<IResult> CreateUser(User user, IUserService userService, ILogger<Prog
     if (existingUser != null)
     {
         logger.LogWarning("User with email {Email} already exists", user.Email);
-        return Results.BadRequest(new { message = "Email already in use" });
+        return Results.Conflict(new { message = "Email already in use" });
     }
 
     var createdUser = await userService.CreateUserAsync(user);
