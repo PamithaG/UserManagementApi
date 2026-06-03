@@ -124,8 +124,8 @@ Content-Type: application/json
   "password": "password123"
 }
 ```
-This is a demo login credential only to genarate a JWT token.
-**Response:** OK (200) if credential is correct, or Unauthorized (401) if not.
+This is a demo login credential only to generate a JWT token.
+**Response:** OK (200) if the credential is correct, or Unauthorized (401) if not.
 
 ### Demo Exception
 ```
@@ -138,6 +138,25 @@ GET /api/exception
 ### Prerequisites
 - .NET 10.0 SDK or later
 - Visual Studio Code or Visual Studio
+
+### Sample appsetting.json file
+Add the following appsetting file to your project before running.
+```json
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+   "JwtSettings": {
+    "Issuer": "YourApiIssuer",
+    "Audience": "YourApiAudience",
+    "Key": "YOUR_SUPER_SECRET_LONG_KEY_THAT_HAS_AT_LEAST_256_BITS_!!!"
+  },
+  "AllowedHosts": "*"
+}
+```
 
 ### Steps
 1. Navigate to the project directory:
