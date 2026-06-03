@@ -1,6 +1,10 @@
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 using UserManagementApi.Middleware;
 using UserManagementApi.Models;
 using UserManagementApi.Services;
+using UserManagementApi.Endpoints; 
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,16 +27,39 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
+var jwtSettings = builder.Configuration.GetSection("JwtSettings");
+var secretKey = Encoding.UTF8.GetBytes(jwtSettings["Key"]!);
+
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        ValidIssuer = jwtSettings["Issuer"],
+        ValidAudience = jwtSettings["Audience"],
+        IssuerSigningKey = new SymmetricSecurityKey(secretKey),
+        ClockSkew = TimeSpan.Zero // Removes the default 5-minute grace period for expiration
+    };
+});
+
 builder.Services.AddAuthorization();
 builder.Services.AddLogging();
 
 var app = builder.Build();
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
+app.UseAuthentication();
+app.UseAuthorization();
 app.UseMiddleware<HttpLoggingMiddleware>();
 
-app.UseAuthorization();
-// app.UseExceptionHandler();
 
 // Configure the HTTP request pipeline
 if (app.Environment.IsDevelopment())
@@ -49,6 +76,7 @@ app.UseHttpsRedirection();
 
 // Map minimal API endpoints
 var usersGroup = app.MapGroup("/api/users")
+    .RequireAuthorization()
     .WithName("Users");
 
 // GET all users
@@ -93,6 +121,9 @@ app.MapGet("/api/Exception", () =>
 })
 .WithName("TestException")
 .WithDescription("Test Exception");
+
+app.MapAuthEndpoints();
+
 
 app.Run();
 

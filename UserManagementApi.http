@@ -1,10 +1,22 @@
 @baseUrl = http://localhost:5062/api
+@token = your_auth_token_here
+
+### Login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "password123"
+}
 
 ### Get all users
-GET {{baseUrl}}/users
+GET {{baseUrl}}/users 
+Authorization: Bearer {{token}}
 
-### Create a new user
+### Create a new userad
 POST {{baseUrl}}/users
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -17,6 +29,7 @@ Content-Type: application/json
 
 ### Create another user
 POST {{baseUrl}}/users
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -29,12 +42,15 @@ Content-Type: application/json
 
 ### Get user by ID (1)
 GET {{baseUrl}}/users/1
+Authorization: Bearer {{token}}
 
 ### Get user by ID (2)
 GET {{baseUrl}}/users/2
+Authorization: Bearer {{token}}
 
 ### Update user (1)
 PUT {{baseUrl}}/users/1
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -48,12 +64,15 @@ Content-Type: application/json
 
 ### Delete user (2)
 DELETE {{baseUrl}}/users/2
+Authorization: Bearer {{token}}
 
 ### Try to get deleted user (2)
 GET {{baseUrl}}/users/2
+Authorization: Bearer {{token}}
 
 ### Try to get non-existent user (999)
 GET {{baseUrl}}/users/999
+Authorization: Bearer {{token}}
 
 ### Test Exception 
 GET {{baseUrl}}/exception
