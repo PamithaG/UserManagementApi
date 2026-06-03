@@ -16,6 +16,9 @@ A comprehensive ASP.NET Core Web API for managing users with full CRUD operation
 
 ```
 UserManagementApi/
+├── Endpoints
+│   ├── AuthEndpoints.cs            # Auth related endpoint
+│   └── UserEndpoints.cs            # User related endpoints
 ├── Models/
 │   └── User.cs                     # User data model
 ├── Services/
@@ -109,7 +112,26 @@ HEAD /api/users/{id}
 ```
 Check if a user exists without retrieving the full object.
 
-**Response:** OK (200) if exists, or Not Found (404) if doesn't exist
+**Response:** OK (200) if exists, or Not Found (404) if doesn't exist.
+
+### Demo Login
+```
+POST /api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin",
+  "password": "password123"
+}
+```
+This is a demo login credential only to genarate a JWT token.
+**Response:** OK (200) if credential is correct, or Unauthorized (401) if not.
+
+### Demo Exception
+```
+GET /api/exception
+```
+**Response:** Internal Server Error (500)
 
 ## Running the Application
 
